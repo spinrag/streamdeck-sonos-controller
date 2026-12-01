@@ -362,6 +362,7 @@ deckbus stays on your computer. It uses local pipes (Windows) or sockets (macOS)
 - Subscriptions are automatically renewed to maintain the connection.
 - **No cloud connection** — the plugin only communicates with Sonos devices on your local network.
 - **VLANs** — only the initial device *discovery* (SSDP, multicast) is blocked by VLAN boundaries; once one speaker is reachable, all actual control traffic is regular unicast HTTP and crosses VLANs fine as long as your router routes between them. See the manual IP fallback in [Troubleshooting](#troubleshooting).
+- **Event address** — the speakers send their real-time updates (UPnP events) back to this computer. The plugin uses a local address in the speakers' subnet; when there is none (speakers on another, routed VLAN) it tries the address the computer uses to reach them and keeps it only once an update has actually arrived there within a few seconds, otherwise it cancels the subscriptions and polls every few seconds instead (an unreachable address would delay updates for every other Sonos controller in the house). To force an address, enter it as **Event listener address** in the settings window of a Volume, Track, Favorites or Queue dial, or in the Diagnostics dial's settings (it applies plugin-wide). The firewall has to let the speakers in on the event port (6329 by default).
 
 ---
 

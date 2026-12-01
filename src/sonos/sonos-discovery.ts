@@ -2,7 +2,7 @@ import streamDeck from "@elgato/streamdeck";
 import { SonosManager, SonosEventListener, SonosDevice, SonosDeviceDiscovery } from "@svrooij/sonos";
 import { sonosFavoritesCache } from "./SonosFavoritesCache";
 import { withTimeout } from "../utils/with-timeout";
-import { applyListenerHost, eventsBlocked, guardEventParsing, watchListenerHost } from "./event-listener-host";
+import { applyListenerHost, eventsBlocked, guardEventParsing, listenerHostSource, setManualListenerHost, watchListenerHost } from "./event-listener-host";
 
 // A cached IP that's gone stale (device replaced, moved networks) can otherwise hang for the
 // OS-level TCP connect timeout instead of failing fast — same reasoning as every other
@@ -151,6 +151,11 @@ interface DiscoveryGlobalSettings {
     // a while (power cut, router swap, user travelling) is never auto-cleared; only that manual
     // action clears it.
     householdId?: string;
+    // "Event listener address" in the PI (sdpi `global` field, like lastKnownDeviceIp): the IPv4
+    // address the speakers should send their UPnP events to, for networks where the automatic
+    // choice (same subnet, else a verified routed address) gets it wrong. Below
+    // SONOS_LISTENER_HOST, above everything else — see chooseListenerHost.
+    eventListenerHost?: string;
 }
 
 // setGlobalSettings replaces the whole payload, so a bare setGlobalSettings({ lastKnownDeviceIp })
@@ -287,6 +292,9 @@ async function runDiscovery(): Promise<void> {
         // Resolve a vetted host (cached IP, else SSDP-enumerate + household-filter) BEFORE handing
         // it to sonosManager — which can't un-adopt a household once it has one.
         const host = await resolveHouseholdHost();
+        try {
+            setManualListenerHost((await streamDeck.settings.getGlobalSettings<DiscoveryGlobalSettings>()).eventListenerHost);
+        } catch { /* keep what the settings listener last saw */ }
         // Before InitializeFromDevice: that already subscribes to zone topology events, and the
         // callback address must be one the speakers can reach (see event-listener-host.ts).
         await applyListenerHost(host);
@@ -299,7 +307,7 @@ async function runDiscovery(): Promise<void> {
         streamDeck.logger.info(`Sonos device discovery completed. Found ${sonosManager.Devices.length} players.`);
         streamDeck.logger.info(eventsBlocked()
             ? 'UPnP events disabled (speakers cannot reach this PC), polling only'
-            : `Using event listener host: ${SonosEventListener.DefaultInstance.GetStatus().host}`);
+            : `Using event listener host: ${SonosEventListener.DefaultInstance.GetStatus().host} (${listenerHostSource() ?? 'default'})`);
         sonosManager.Devices.forEach(d => {
             streamDeck.logger.info(`- ${d.Name} (${d.Host})`);
         });
@@ -367,6 +375,8 @@ async function maybeSwitchHousehold(ip: string): Promise<void> {
 // process failure mode safeDevices() exists to prevent (see its own comment above).
 let lastSeenGlobalIp: string | undefined;
 streamDeck.settings.onDidReceiveGlobalSettings<DiscoveryGlobalSettings>((ev) => {
+    // Applied right away when it changed (setManualListenerHost ignores repeats and invalid values)
+    setManualListenerHost(ev.settings.eventListenerHost);
     const ip = ev.settings.lastKnownDeviceIp;
     const changed = ip !== lastSeenGlobalIp;
     lastSeenGlobalIp = ip;

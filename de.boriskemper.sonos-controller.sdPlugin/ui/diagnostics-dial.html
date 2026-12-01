@@ -18,6 +18,8 @@
     <div data-show-when="deviceIp=">
       <pi-field setting="lastKnownDeviceIp" global label="pi.manual_ip_summary" placeholder="192.168.1.42" hint="pi.manual_ip_hint"></pi-field>
     </div>
+    <!-- Plugin-wide: where the speakers send their UPnP events (routed VLANs) -->
+    <pi-field setting="eventListenerHost" global data-validate="ipv4" label="pi.listener_host_label" placeholder="192.0.2.11" hint="pi.listener_host_hint"></pi-field>
   </pi-section>
   <div class="pi-hint" data-i18n="pi.diagnostics_hint"></div>
   <div class="pi-footer"><span data-plugin-version></span></div>
