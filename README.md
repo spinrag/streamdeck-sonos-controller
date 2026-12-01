@@ -153,6 +153,8 @@ Dedicated volume control showing the current level as a pie (default), a ring, a
 | Volume as | `Pie`, `Ring`, `Open ring` or `Bar` |
 | Icon | *(Ring, open ring)* An icon of your choice in the middle of the ring or in the open ring's opening, e.g. for the room |
 | Show text | Show/hide the volume percentage and device name on the dial |
+| Label | Your own text instead of the speaker name (empty: the speaker name) |
+| Colour | `Grey` (default), `Cover`, `Like Panorama` or `Fixed` — the gauge's colour (the bar's fill on `Bar`); muted stays grey |
 | Alignment | Position of the gauge: `Left`, `Center`, or `Right` |
 | Panorama | Whether this dial shows its row's effect |
 
@@ -175,6 +177,8 @@ Controls the volume of an entire Sonos group — all speakers currently grouped 
 | Volume as | `Pie`, `Ring`, `Open ring` or `Bar` |
 | Icon | *(Ring, open ring)* An icon of your choice in the middle of the ring or in the open ring's opening |
 | Show text | Show/hide the volume percentage on the dial |
+| Label | Your own text instead of the group name (empty: the group name) |
+| Colour | `Grey` (default), `Cover`, `Like Panorama` or `Fixed` — the gauge's colour (the bar's fill on `Bar`); muted stays grey |
 | Alignment | Position of the gauge: `Left`, `Center`, or `Right` |
 | Panorama | Whether this dial shows its row's effect |
 

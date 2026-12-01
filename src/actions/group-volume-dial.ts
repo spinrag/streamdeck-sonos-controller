@@ -5,6 +5,8 @@ import streamDeck, {
 import { VolumePieDialAction, VolumePieDialSettings } from "./VolumePieDialAction";
 import { sonosGroupManager } from "../sonos/SonosGroupManager";
 import { SonosGroupController } from "../sonos/SonosGroupController";
+import { socPlayers } from "../bus/soc-players";
+import { deviceOf } from "./deck-players";
 
 type GroupVolumeDialSettings = VolumePieDialSettings & {
     groupIp?: string;
@@ -36,6 +38,12 @@ export class GroupVolumeDial extends VolumePieDialAction<SonosGroupController, G
 
     protected releaseController(controller: SonosGroupController): void {
         sonosGroupManager.releaseController(controller.anchorIp);
+    }
+
+    // "Cover" key colour: the colour of what the group plays, as its anchor speaker reports it
+    protected override coverColor(context: string): string | undefined {
+        const ip = this.controllers.get(context)?.anchorIp;
+        return ip ? socPlayers.resolve(`device:${deviceOf(ip) || ip}`)?.color : undefined;
     }
 
     protected fetchDisplayName(controller: SonosGroupController): string {

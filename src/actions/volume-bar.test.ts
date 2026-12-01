@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { mdiCheck, mdiVolumeOff } from '@mdi/js';
 import { VolumeDials, type Player } from '@rocklobster42195/streamdeck-kit';
-import { BAR_W, barFillWidth, volumeBarParts, type VolumeBarView } from './volume-bar';
+import { BAR_H, BAR_W, NAME_SIZE, VALUE_SIZE, barFillWidth, fitName, volumeBarParts, type VolumeBarView } from './volume-bar';
 import { addBarLook } from './volume-dial-bar';
 
 const view = (o: Partial<VolumeBarView> = {}): VolumeBarView => ({ volume: 50, muted: false, mutedLabel: 'MUTE', name: 'Kitchen', ...o });
@@ -11,14 +11,36 @@ const filled = (s: string): number => Number(/data-volume-bar="(\d+)"/.exec(s)?.
 const fontSizes = (s: string): number[] => [...s.matchAll(/font-size="(\d+)"/g)].map((m) => Number(m[1]));
 
 describe('volumeBarParts (the "Bar" look)', () => {
-    it('renders the name, a large number and a bar across most of the strip', () => {
+    it('renders the name, the number and a bar across most of the strip, sized after $B1', () => {
         const s = svg({ volume: 42 });
-        expect(s).toContain('>Kitchen<');
-        expect(s).toContain('>42%<');
-        // Larger than the pie's 18 px number
-        expect(Math.max(...fontSizes(s))).toBeGreaterThanOrEqual(30);
-        expect(s).toContain(`width="${BAR_W}"`);
-        expect(BAR_W).toBeGreaterThanOrEqual(160);
+        expect(s).toMatch(/font-size="16" font-weight="bold"[^>]*>Kitchen</);
+        expect(s).toMatch(/font-size="24" font-weight="bold"[^>]*>42%</);
+        expect([NAME_SIZE, VALUE_SIZE]).toEqual([16, 24]);
+        expect(fontSizes(s)).toEqual([16, 24]);
+        expect(s).toContain(`width="${BAR_W}" height="${BAR_H}"`);
+        // Slightly shorter and thinner than the first version (176 × 10), still most of the 200 px strip
+        expect(BAR_W).toBe(168);
+        expect(BAR_H).toBe(8);
+    });
+
+    it('shrinks a long name, then cuts it with "…", so it never overflows', () => {
+        expect(fitName('Kitchen', 168)).toEqual({ text: 'Kitchen', size: 16 });
+        const medium = fitName('Living Room + Kitchen + 2', 168);
+        expect(medium.size).toBeLessThan(16);
+        expect(medium.text).toBe('Living Room + Kitchen + 2');
+        const long = fitName('Living Room + Kitchen + Dining Room + Office + 4', 168);
+        expect(long.size).toBe(12);
+        expect(long.text.endsWith('…')).toBe(true);
+        expect(svg({ name: 'Living Room + Kitchen + Dining Room + Office + 4' })).toContain(`>${long.text}<`);
+    });
+
+    it('fills the bar in the colour it is given (the key colour); muted dims it, unavailable has none', () => {
+        expect(svg({ color: '#ff5500' })).toMatch(/fill="#ff5500" data-volume-bar/);
+        expect(svg()).toMatch(/fill="#cccccc" data-volume-bar/);
+        expect(svg({ color: '#ff5500', muted: true })).toMatch(/fill="#5a5a60" data-volume-bar/);
+        expect(svg({ color: '#ff5500', unavailable: true })).not.toContain('#ff5500');
+        // Only the fill takes the colour: name and number stay neutral
+        expect(svg({ color: '#ff5500' }).match(/#ff5500/g)).toHaveLength(1);
     });
 
     it('fills the bar in proportion to the volume (0, 50, 100)', () => {
@@ -76,11 +98,12 @@ describe('addBarLook (the Volume dial, drawn by streamdeck-kit)', () => {
     const decode = (uri: string) => Buffer.from(uri.replace('data:image/svg+xml;base64,', ''), 'base64').toString('utf-8');
     const player = (o: Partial<Player> = {}): Player => ({ id: 'device:A', name: 'Office', volume: 50, muted: false, ...o } as Player);
 
-    function setup(p: Player) {
+    function setup(p: Player, rowColor?: string) {
         const draw = vi.fn();
         const dials = new VolumeDials({
             board: { resolve: () => p, send: vi.fn(async () => undefined), onChange: () => () => undefined },
             draw,
+            rowColor: () => rowColor,
             mutedLabel: () => 'MUTE',
             noPlayerLabel: () => 'Volume',
         });
@@ -104,5 +127,31 @@ describe('addBarLook (the Volume dial, drawn by streamdeck-kit)', () => {
         dials.show('a', { player: 'device:A', gauge: 'bar' as never });
         expect(last()).toContain(mdiVolumeOff);
         expect(last()).toContain('>MUTE<');
+    });
+
+    it('label override: the dial\'s own label instead of the speaker name, escaped; empty shows the name', () => {
+        const { dials, last } = setup(player());
+        dials.show('a', { player: 'device:A', gauge: 'bar' as never, title: 'Desk <&> "Mic"' });
+        expect(last()).toContain('>Desk &lt;&amp;&gt; &quot;Mic&quot;<');
+        expect(last()).not.toContain('>Office<');
+        dials.show('a', { player: 'device:A', gauge: 'bar' as never, title: '   ' });
+        expect(last()).toContain('>Office<');
+        dials.show('a', { player: 'device:A', gauge: 'bar' as never, title: '' });
+        expect(last()).toContain('>Office<');
+    });
+
+    it('key colour: grey (default), fixed, cover and like-Panorama all colour the bar', () => {
+        const fill = (s: string) => /fill="(#[0-9a-fA-F]{6})" data-volume-bar/.exec(s)?.[1];
+        const a = setup(player({ color: '#336699' } as Partial<Player>), '#aa22cc');
+        a.dials.show('a', { player: 'device:A', gauge: 'bar' as never });
+        expect(fill(a.last())).toBe('#CCCCCC');
+        a.dials.show('a', { player: 'device:A', gauge: 'bar' as never, keyColor: 'grey' });
+        expect(fill(a.last())).toBe('#CCCCCC');
+        a.dials.show('a', { player: 'device:A', gauge: 'bar' as never, keyColor: '#12ab34' });
+        expect(fill(a.last())).toBe('#12ab34');
+        a.dials.show('a', { player: 'device:A', gauge: 'bar' as never, keyColor: 'cover' });
+        expect(fill(a.last())).toBe('#336699');
+        a.dials.show('a', { player: 'device:A', gauge: 'bar' as never, keyColor: 'row' });
+        expect(fill(a.last())).toBe('#aa22cc');
     });
 });

@@ -14,6 +14,9 @@ import { buildUnconfiguredDialSvg } from "../utils/icons";
 import { escapeXml } from "../utils/xml";
 import { piT } from "../utils/pi-i18n";
 import { volumeBarParts } from "./volume-bar";
+import { resolveKeyColor } from "@rocklobster42195/streamdeck-kit";
+import { panoramaRows } from "../effects/panorama";
+import { onKeyColors } from "./key-color";
 
 // Everything Volume Dial and Group Volume Dial both need from their controller — structural, so
 // SonosDeviceController and SonosGroupController each satisfy it without a common base class.
@@ -41,6 +44,12 @@ export type VolumePieDialSettings = PanoramaCapableSettings & {
     gauge?: 'pie' | 'ring' | 'open' | 'bar';
     // MDI icon (e.g. "mdiSofa"): in the middle of the ring, in the opening of the open ring
     icon?: string;
+    // Colour of the gauge (pie, ring, open ring, bar): "grey" (default, the look from before),
+    // "cover", "row" (like the Panorama) or "#RRGGBB" — the kit's resolveKeyColor, as on the keys
+    keyColor?: string;
+    // The dial's own label instead of the speaker/group name (empty: the name). Same key as the
+    // kit's Volume dial uses for it.
+    title?: string;
 };
 
 interface PieDialState {
@@ -78,6 +87,27 @@ export abstract class VolumePieDialAction<
     // access via the dialLabel getter below, not once at class-field-init time, since
     // streamDeck.info.application.language may not be populated yet that early.
     protected abstract readonly dialLabelKey: string;
+
+    // A cover or row colour changed: redraw the dials whose colour follows it
+    private readonly offKeyColors = onKeyColors(() => {
+        for (const [context, s] of this.settingsMap) {
+            if (s.keyColor === 'cover' || s.keyColor === 'row') void this.renderDial(context);
+        }
+    });
+
+    /** The cover colour of what the dial's speaker/group plays ("cover" key colour), if known. */
+    protected coverColor(_context: string): string | undefined {
+        return undefined;
+    }
+
+    /** The gauge colour from the "Key colour" setting (grey without one). */
+    protected dialColor(context: string, settings: TSettings): string {
+        const choice = settings.keyColor;
+        return resolveKeyColor(choice, {
+            cover: choice === 'cover' ? this.coverColor(context) : undefined,
+            row: choice === 'row' ? panoramaRows.rowColor(this.contextDeviceIds.get(context) ?? '') : undefined,
+        });
+    }
     protected get dialLabel(): string { return piT(this.dialLabelKey).toUpperCase(); }
 
     // The dial's name in the Panorama map: the room or group it controls
@@ -358,7 +388,9 @@ export abstract class VolumePieDialAction<
         const volume = state?.anim.targetVolume ?? 0;
         const displayVolume = state?.anim.current() ?? 0;
         const isMuted = state?.isMuted ?? false;
-        const displayName = state?.displayName ?? '';
+        // The dial's own label wins over the speaker/group name (every look)
+        const displayName = settings.title?.trim() || state?.displayName || '';
+        const color = this.dialColor(context, settings);
         const cx = align === 'center' ? 100 : align === 'right' ? 150 : 50;
         const cy = 50;
 
@@ -375,7 +407,7 @@ export abstract class VolumePieDialAction<
                 name: displayName,
                 showText,
                 align,
-                color: '#CCCCCC',
+                color,
                 saved: showSavedFlash,
                 scrim: !!panoramaKey,
             })
@@ -383,7 +415,7 @@ export abstract class VolumePieDialAction<
         const pieParts = barParts ? [] : showSavedFlash
             ? this.buildSavedIcon(cx, cy)
             // In the ring's middle the icon would sit under the percentage when that is centred too
-            : this.buildPieParts(cx, cy, displayVolume, isMuted, '#CCCCCC', settings.gauge, settings.gauge === 'ring' && align === 'center' && showText ? undefined : settings.icon);
+            : this.buildPieParts(cx, cy, displayVolume, isMuted, isMuted ? '#CCCCCC' : color, settings.gauge, settings.gauge === 'ring' && align === 'center' && showText ? undefined : settings.icon);
         const textParts = barParts ?? this.buildTextParts(cx, cy, volume, isMuted, displayName, align, showText);
 
         const particleFrag = panoramaKey ? renderPanoramaEffectSlice(panoramaKey, getPanoramaSliceOffset(context)) : '';

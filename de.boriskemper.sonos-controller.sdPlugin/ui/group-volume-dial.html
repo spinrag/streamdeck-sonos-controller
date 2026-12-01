@@ -28,11 +28,15 @@
   </pi-section>
   <pi-section title="pi.display">
     <pi-toggle setting="showText" label="pi.show_text" data-default="true"></pi-toggle>
+    <pi-field setting="title" label="pi.dial_label" hint="pi.dial_label_hint_group"></pi-field>
     <pi-choice setting="align" default="left" columns="3" data-options='[
       {"value":"left","label":"pi.align_left","icon":"alignLeft"},
       {"value":"center","label":"pi.align_center","icon":"alignCenter"},
       {"value":"right","label":"pi.align_right","icon":"alignRight"}
     ]'></pi-choice>
+  </pi-section>
+  <pi-section title="kit.key_color">
+    <pi-key-color setting="keyColor" label=""></pi-key-color>
   </pi-section>
   <pi-panorama class="pi-win"></pi-panorama>
   <pi-panorama class="pi-pi-only" summary></pi-panorama>
