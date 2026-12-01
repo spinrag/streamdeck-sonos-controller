@@ -13,6 +13,7 @@ import { mdiVolumeOff, mdiCheck } from "@mdi/js";
 import { buildUnconfiguredDialSvg } from "../utils/icons";
 import { escapeXml } from "../utils/xml";
 import { piT } from "../utils/pi-i18n";
+import { volumeBarParts } from "./volume-bar";
 
 // Everything Volume Dial and Group Volume Dial both need from their controller — structural, so
 // SonosDeviceController and SonosGroupController each satisfy it without a common base class.
@@ -35,8 +36,9 @@ export interface VolumePieController {
 export type VolumePieDialSettings = PanoramaCapableSettings & {
     align?: 'left' | 'center' | 'right';
     showText?: boolean;
-    // How the volume is drawn: the pie (default, as always), the kit's ring, or its open ring
-    gauge?: 'pie' | 'ring' | 'open';
+    // How the volume is drawn: the pie (default, as always), the kit's ring, its open ring, or a
+    // large number over a horizontal bar (volume-bar.ts)
+    gauge?: 'pie' | 'ring' | 'open' | 'bar';
     // MDI icon (e.g. "mdiSofa"): in the middle of the ring, in the opening of the open ring
     icon?: string;
 };
@@ -361,14 +363,29 @@ export abstract class VolumePieDialAction<
         const cy = 50;
 
         const showSavedFlash = (this.presetSavedUntil.get(context) ?? 0) > Date.now();
-        const pieParts = showSavedFlash
+        const rawPanoramaKey = panoramaContextGroupKey.get(context);
+        const panoramaKey = isPanoramaEffectActive(rawPanoramaKey) ? rawPanoramaKey : undefined;
+        // "Bar": name, a large number and the bar replace both the gauge and the text beside it
+        const barParts = settings.gauge === 'bar'
+            ? volumeBarParts({
+                volume,
+                barVolume: displayVolume,
+                muted: isMuted,
+                mutedLabel: piT('Muted (short)'),
+                name: displayName,
+                showText,
+                align,
+                color: '#CCCCCC',
+                saved: showSavedFlash,
+                scrim: !!panoramaKey,
+            })
+            : undefined;
+        const pieParts = barParts ? [] : showSavedFlash
             ? this.buildSavedIcon(cx, cy)
             // In the ring's middle the icon would sit under the percentage when that is centred too
             : this.buildPieParts(cx, cy, displayVolume, isMuted, '#CCCCCC', settings.gauge, settings.gauge === 'ring' && align === 'center' && showText ? undefined : settings.icon);
-        const textParts = this.buildTextParts(cx, cy, volume, isMuted, displayName, align, showText);
+        const textParts = barParts ?? this.buildTextParts(cx, cy, volume, isMuted, displayName, align, showText);
 
-        const rawPanoramaKey = panoramaContextGroupKey.get(context);
-        const panoramaKey = isPanoramaEffectActive(rawPanoramaKey) ? rawPanoramaKey : undefined;
         const particleFrag = panoramaKey ? renderPanoramaEffectSlice(panoramaKey, getPanoramaSliceOffset(context)) : '';
         const svgParts: string[] = [
             '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100">',

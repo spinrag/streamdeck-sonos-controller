@@ -135,7 +135,7 @@ Increase, decrease, mute, or set a preset volume with a single key press.
 
 ### Volume *(Stream Deck+ only)*
 
-Dedicated volume control showing the current level as a pie (default), a ring or an open ring. When muted, a volume-off icon replaces it.
+Dedicated volume control showing the current level as a pie (default), a ring, an open ring or a bar (a large percentage over a horizontal bar). When muted, a volume-off icon replaces it (on the bar: next to the word "Mute", with the bar dimmed).
 
 <img src="assets/readme/dials-volume-looks.png" width="800" alt="Volume as pie, ring and open ring, and the Group Volume dial"/>
 
@@ -150,7 +150,7 @@ Dedicated volume control showing the current level as a pie (default), a ring or
 |---------|-------------|
 | Device | Which Sonos speaker to control |
 | Preset Volume | Target volume for touch |
-| Volume as | `Pie`, `Ring` or `Open ring` |
+| Volume as | `Pie`, `Ring`, `Open ring` or `Bar` |
 | Icon | *(Ring, open ring)* An icon of your choice in the middle of the ring or in the open ring's opening, e.g. for the room |
 | Show text | Show/hide the volume percentage and device name on the dial |
 | Alignment | Position of the gauge: `Left`, `Center`, or `Right` |
@@ -172,7 +172,7 @@ Controls the volume of an entire Sonos group — all speakers currently grouped 
 | Setting | Description |
 |---------|-------------|
 | Group | Which Sonos group to control (selected by any of its member speakers) |
-| Volume as | `Pie`, `Ring` or `Open ring` |
+| Volume as | `Pie`, `Ring`, `Open ring` or `Bar` |
 | Icon | *(Ring, open ring)* An icon of your choice in the middle of the ring or in the open ring's opening |
 | Show text | Show/hide the volume percentage on the dial |
 | Alignment | Position of the gauge: `Left`, `Center`, or `Right` |

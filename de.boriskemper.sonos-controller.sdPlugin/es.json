@@ -177,6 +177,7 @@
             "gauge_pie": "Tarta",
             "gauge_ring": "Anillo",
             "gauge_open": "Anillo abierto",
+            "gauge_bar": "Barra",
             "diagnostics_hint": "Muestra cómo responde el altavoz (para diagnóstico).",
             "icon_none": "Sin icono",
             "icon_remove": "Quitar icono",

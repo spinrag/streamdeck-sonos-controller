@@ -16,10 +16,11 @@
     <pi-select setting="groupIp" source="sonos-groups" with="group" placeholder="pi.choose_group"></pi-select>
   </pi-section>
   <pi-section title="pi.gauge">
-    <pi-choice setting="gauge" default="pie" columns="3" data-options='[
+    <pi-choice setting="gauge" default="pie" columns="4" data-options='[
       {"value":"pie","label":"pi.gauge_pie","icon":"gaugePie"},
       {"value":"ring","label":"pi.gauge_ring","icon":"gaugeRing"},
-      {"value":"open","label":"pi.gauge_open","icon":"gaugeOpen"}
+      {"value":"open","label":"pi.gauge_open","icon":"gaugeOpen"},
+      {"value":"bar","label":"pi.gauge_bar","icon":"gaugeBar"}
     ]'></pi-choice>
     <div data-show-when="gauge=ring,open">
       <pi-icon-picker setting="icon" none-label="pi.icon_none" reset-label="pi.icon_remove" hint="pi.icon_hint"></pi-icon-picker>

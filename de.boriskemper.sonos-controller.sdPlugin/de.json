@@ -177,6 +177,7 @@
             "gauge_pie": "Torte",
             "gauge_ring": "Ring",
             "gauge_open": "Offener Ring",
+            "gauge_bar": "Balken",
             "diagnostics_hint": "Zeigt, wie der Lautsprecher antwortet (zur Fehlersuche).",
             "icon_none": "Kein Icon",
             "icon_remove": "Icon entfernen",

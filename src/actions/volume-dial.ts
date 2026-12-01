@@ -8,6 +8,7 @@ import { piT } from "../utils/pi-i18n";
 import { deviceOf } from "./deck-players";
 import { speakerBoard } from "./speaker-board";
 import { SpeakerHolds } from "./speaker-holds";
+import { addBarLook } from "./volume-dial-bar";
 import { migrateVolumeDial, type VolumeDialSettings } from "./volume-dial-migrate";
 
 const svgUri = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
@@ -51,6 +52,8 @@ export class VolumeDial extends VolumeDialAction<VolumeDialSettings> {
                 this.speakers.hold(id, undefined);
             },
         });
+        // "Bar": the fourth look, drawn here (the kit has pie, ring and open ring)
+        addBarLook(this.dials);
     }
 
     /** Old dials name their speaker by address: wait for discovery, so it becomes the speaker's id. */

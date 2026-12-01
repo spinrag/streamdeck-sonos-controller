@@ -178,6 +178,7 @@
             "gauge_pie": "Pie",
             "gauge_ring": "Ring",
             "gauge_open": "Open ring",
+            "gauge_bar": "Bar",
             "diagnostics_hint": "Shows how the speaker answers (for troubleshooting).",
             "icon_none": "No icon",
             "icon_remove": "Remove icon",

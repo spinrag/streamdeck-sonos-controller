@@ -1,5 +1,5 @@
 // MDI paths for <pi-choice data-options='[{"icon":"alignLeft",…}]'> tiles (same icons as on the keys).
-import { mdiAllInclusive, mdiCardTextOutline, mdiChartDonut, mdiCircleSlice3, mdiEqualizer, mdiFormatAlignCenter, mdiFormatAlignLeft, mdiFormatAlignRight, mdiGauge, mdiRepeat, mdiShuffle, mdiSkipNext, mdiSkipPrevious, mdiTransition, mdiVolumeMedium, mdiVolumeMinus, mdiVolumeOff, mdiVolumePlus } from "@mdi/js";
+import { mdiAllInclusive, mdiCardTextOutline, mdiChartDonut, mdiCircleSlice3, mdiEqualizer, mdiFormatAlignCenter, mdiFormatAlignLeft, mdiFormatAlignRight, mdiGauge, mdiPercentBoxOutline, mdiRepeat, mdiShuffle, mdiSkipNext, mdiSkipPrevious, mdiTransition, mdiVolumeMedium, mdiVolumeMinus, mdiVolumeOff, mdiVolumePlus } from "@mdi/js";
 
 export const CHOICE_ICONS: Record<string, string> = {
     alignLeft: mdiFormatAlignLeft,
@@ -20,4 +20,5 @@ export const CHOICE_ICONS: Record<string, string> = {
     gaugeRing: mdiChartDonut,
     gaugePie: mdiCircleSlice3,
     gaugeOpen: mdiGauge,
+    gaugeBar: mdiPercentBoxOutline,
 };
